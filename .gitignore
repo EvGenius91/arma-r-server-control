@@ -1,0 +1,38 @@
+# Composer
+/vendor/
+composer.phar
+auth.json
+
+# Локальный конфиг Mezzio. *.local.php.dist остаётся в репозитории.
+/config/autoload/*.local.php
+/config/development.config.php
+
+# Runtime: блокировка прохода, незавершённый старт, лог.
+/data/
+
+# Секреты и окружение
+.env
+.env.*
+!.env.example
+
+# PHPUnit и кэши инструментов
+/phpunit.xml
+/.phpunit.cache/
+/.phpunit.result.cache
+.php-cs-fixer.cache
+/coverage/
+clover.xml
+
+# ОС и редакторы
+.DS_Store
+Thumbs.db
+/.idea/
+/.vscode/
+/.fleet/
+/.claude/
+/.cursor/
+
+# Случайные артефакты фронтовой сборки скелета
+/node_modules/
+npm-debug.log
+yarn-error.log
