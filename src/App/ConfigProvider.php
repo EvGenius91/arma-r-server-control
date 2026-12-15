@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App;
 
+use App\ServerControl\RunCommand;
+use App\ServerControl\RunCommandFactory;
+
 /**
  * The configuration provider for the App module
  *
@@ -22,6 +25,11 @@ class ConfigProvider
         return [
             'dependencies' => $this->getDependencies(),
             'templates'    => $this->getTemplates(),
+            'laminas-cli'  => [
+                'commands' => [
+                    'server-control:run' => RunCommand::class,
+                ],
+            ],
         ];
     }
 
@@ -36,6 +44,7 @@ class ConfigProvider
             ],
             'factories'  => [
                 Handler\HomePageHandler::class => Handler\HomePageHandlerFactory::class,
+                RunCommand::class              => RunCommandFactory::class,
             ],
         ];
     }
