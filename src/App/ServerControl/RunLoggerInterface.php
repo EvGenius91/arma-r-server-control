@@ -6,5 +6,5 @@ namespace App\ServerControl;
 
 interface RunLoggerInterface
 {
-    public function log(?string $uid, string $event): void;
+    public function log(?string $uid, string $event, ?string $detail = null): void;
 }

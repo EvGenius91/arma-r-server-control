@@ -6,9 +6,12 @@ namespace AppTest\ServerControl;
 
 use App\ServerControl\FileRunLock;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 
 use function sys_get_temp_dir;
+use function tempnam;
 use function uniqid;
+use function unlink;
 
 final class FileRunLockTest extends TestCase
 {
@@ -25,5 +28,20 @@ final class FileRunLockTest extends TestCase
 
         self::assertTrue($second->acquire());
         $second->release();
+    }
+
+    public function testUnwritableDirectoryThrows(): void
+    {
+        $file = tempnam(sys_get_temp_dir(), 'lock');
+        self::assertIsString($file);
+
+        $lock = new FileRunLock($file . '/poll.lock');
+
+        $this->expectException(RuntimeException::class);
+        try {
+            $lock->acquire();
+        } finally {
+            unlink($file);
+        }
     }
 }

@@ -12,6 +12,7 @@ use function is_array;
 use function is_string;
 use function json_decode;
 use function json_encode;
+use function trim;
 
 use const JSON_THROW_ON_ERROR;
 
@@ -79,12 +80,19 @@ final class JsonRpcBackendClient implements BackendClientInterface
         }
 
         if (! is_array($decoded) || array_key_exists('error', $decoded)) {
-            throw new BackendException('JSON-RPC error');
+            $error   = is_array($decoded) ? ($decoded['error'] ?? null) : null;
+            $message = is_array($error) ? (string) ($error['message'] ?? 'JSON-RPC error') : 'JSON-RPC error';
+            $code    = is_array($error) && isset($error['code']) ? (string) $error['code'] : '';
+            $detail  = trim($code . ' ' . $message);
+
+            throw new BackendException($detail !== '' ? $detail : 'JSON-RPC error');
         }
 
         $result = $decoded['result'] ?? null;
         if (! is_array($result) || ($result['status'] ?? null) !== 'Ok') {
-            throw new BackendException('Result is not Ok');
+            $reason = is_array($result) ? (string) ($result['failReason'] ?? 'Result is not Ok') : 'Result is not Ok';
+
+            throw new BackendException($reason);
         }
 
         return $result;

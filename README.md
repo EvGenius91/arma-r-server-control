@@ -4,7 +4,7 @@
 
 ## Конфиг
 
-Скопировать `config/autoload/server-control.local.php.dist` в `config/autoload/server-control.local.php`.
+Скопировать `config/autoload/server-control.local.php.dist` в `config/autoload/server-control.local.php`. Этот файл читается при каждом запуске.
 
 - `backend_base_url` — схема, хост и порт бэкенда, без пути. Клиент сам добавляет `/api/v1/endpoint`.
 - `bat_path` — абсолютный путь к bat, которым игру запускают руками.

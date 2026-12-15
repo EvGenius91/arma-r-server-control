@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace App\ServerControl;
 
+use RuntimeException;
+
 use function dirname;
 use function fclose;
+use function file_exists;
 use function flock;
 use function fopen;
 use function is_dir;
@@ -32,12 +35,14 @@ final class FileRunLock implements RunLockInterface
 
         $directory = dirname($this->path);
         if (! is_dir($directory)) {
-            mkdir($directory, 0775, true);
+            if (file_exists($directory) || ! mkdir($directory, 0775, true) || ! is_dir($directory)) {
+                throw new RuntimeException('Cannot create ' . $directory);
+            }
         }
 
         $handle = fopen($this->path, 'c+');
         if ($handle === false) {
-            return false;
+            throw new RuntimeException('Cannot open ' . $this->path);
         }
 
         if (! flock($handle, LOCK_EX | LOCK_NB)) {

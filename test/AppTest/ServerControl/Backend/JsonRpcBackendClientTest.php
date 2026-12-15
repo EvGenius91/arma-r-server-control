@@ -52,6 +52,7 @@ final class JsonRpcBackendClientTest extends TestCase
         $transport = new FakeTransport(body: '{"jsonrpc":"2.0","id":1,"error":{"code":-32000,"message":"x"}}');
 
         $this->expectException(BackendException::class);
+        $this->expectExceptionMessage('x');
         $this->client($transport)->getPendingStart();
     }
 
@@ -62,6 +63,7 @@ final class JsonRpcBackendClientTest extends TestCase
         ));
 
         $this->expectException(BackendException::class);
+        $this->expectExceptionMessage('nope');
         $this->client($transport)->getPendingStart();
     }
 

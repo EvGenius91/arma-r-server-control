@@ -209,6 +209,19 @@ final class RunPassTest extends TestCase
         self::assertSame(1, $harness['pass']->run());
         self::assertNotContains('save:waiting', $harness['trace']->events);
         self::assertContains('network-error', $harness['logger']->events);
+        self::assertContains('down', $harness['logger']->details);
+    }
+
+    public function testProcessQueryFailureDoesNotStart(): void
+    {
+        $harness                       = $this->harness(
+            pending: new PendingCommand('u1', 'Start'),
+            batPath: $this->batFile(),
+        );
+        $harness['process']->failQuery = true;
+
+        self::assertSame(1, $harness['pass']->run());
+        self::assertSame(0, $harness['process']->starts);
     }
 
     public function testRejectedReportKeepsState(): void

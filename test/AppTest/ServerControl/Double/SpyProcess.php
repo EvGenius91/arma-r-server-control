@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AppTest\ServerControl\Double;
 
 use App\ServerControl\Process\ProcessGatewayInterface;
+use App\ServerControl\Process\ProcessQueryException;
 
 use function array_shift;
 
@@ -15,6 +16,7 @@ final class SpyProcess implements ProcessGatewayInterface
     public bool $running          = false;
     public bool $runningAfterKill = false;
     public bool $startOk          = true;
+    public bool $failQuery        = false;
 
     /** @var list<bool>|null */
     public ?array $script = null;
@@ -26,6 +28,9 @@ final class SpyProcess implements ProcessGatewayInterface
     public function isRunning(string $exeName): bool
     {
         $this->trace->events[] = 'running';
+        if ($this->failQuery) {
+            throw new ProcessQueryException('tasklist failed');
+        }
         if ($this->script !== null) {
             $next = array_shift($this->script);
 

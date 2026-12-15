@@ -8,6 +8,7 @@ use App\ServerControl\Backend\BackendClientInterface;
 use App\ServerControl\Backend\BackendException;
 use App\ServerControl\Backend\StartReport;
 use App\ServerControl\Process\ProcessGatewayInterface;
+use App\ServerControl\Process\ProcessQueryException;
 use App\ServerControl\State\PendingStart;
 use App\ServerControl\State\Phase;
 use App\ServerControl\State\StateStoreInterface;
@@ -36,6 +37,10 @@ final class RunPass
 
         try {
             return $this->pass();
+        } catch (ProcessQueryException $exception) {
+            $this->logger->log(null, 'network-error', $exception->getMessage());
+
+            return 1;
         } finally {
             $this->lock->release();
         }
@@ -66,8 +71,8 @@ final class RunPass
     {
         try {
             $command = $this->backend->getPendingStart();
-        } catch (BackendException) {
-            $this->logger->log(null, 'network-error');
+        } catch (BackendException $exception) {
+            $this->logger->log(null, 'network-error', $exception->getMessage());
 
             return 1;
         }
@@ -147,8 +152,8 @@ final class RunPass
                 (string) $state->reportStatus,
                 $state->failReason,
             ));
-        } catch (BackendException) {
-            $this->logger->log($state->uid, 'network-error');
+        } catch (BackendException $exception) {
+            $this->logger->log($state->uid, 'network-error', $exception->getMessage());
 
             return 1;
         }

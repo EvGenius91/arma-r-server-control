@@ -19,14 +19,17 @@ final class FileRunLogger implements RunLoggerInterface
     {
     }
 
-    public function log(?string $uid, string $event): void
+    public function log(?string $uid, string $event, ?string $detail = null): void
     {
         $directory = dirname($this->path);
         if (! is_dir($directory)) {
             mkdir($directory, 0775, true);
         }
 
-        $line = date(DATE_ATOM) . ' ' . ($uid ?? '-') . ' ' . $event . "\n";
-        file_put_contents($this->path, $line, FILE_APPEND);
+        $line = date(DATE_ATOM) . ' ' . ($uid ?? '-') . ' ' . $event;
+        if ($detail !== null && $detail !== '') {
+            $line .= ' ' . $detail;
+        }
+        file_put_contents($this->path, $line . "\n", FILE_APPEND);
     }
 }

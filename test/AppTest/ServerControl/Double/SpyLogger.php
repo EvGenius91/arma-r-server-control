@@ -11,8 +11,14 @@ final class SpyLogger implements RunLoggerInterface
     /** @var list<string> */
     public array $events = [];
 
-    public function log(?string $uid, string $event): void
+    /** @var list<string> */
+    public array $details = [];
+
+    public function log(?string $uid, string $event, ?string $detail = null): void
     {
         $this->events[] = $event;
+        if ($detail !== null) {
+            $this->details[] = $detail;
+        }
     }
 }
