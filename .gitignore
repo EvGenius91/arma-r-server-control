@@ -20,8 +20,11 @@ auth.json
 /.phpunit.cache/
 /.phpunit.result.cache
 .php-cs-fixer.cache
+.phpcs-cache
+.psalm-cache
 /coverage/
 clover.xml
+coveralls-upload.json
 
 # ОС и редакторы
 .DS_Store
