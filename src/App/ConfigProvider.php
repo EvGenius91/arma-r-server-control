@@ -4,8 +4,24 @@ declare(strict_types=1);
 
 namespace App;
 
-use App\ServerControl\RunCommand;
-use App\ServerControl\RunCommandFactory;
+use App\Console\RunCommand;
+use App\Console\RunCommandFactory;
+use App\Contracts\BackendService\BackendServiceInterface;
+use App\Contracts\ClockService\ClockServiceInterface;
+use App\Contracts\LockService\LockServiceInterface;
+use App\Contracts\LogService\LogServiceInterface;
+use App\Contracts\ProcessService\ProcessServiceInterface;
+use App\Contracts\ServerControlService\Dto\Settings;
+use App\Contracts\ServerControlService\ServerControlServiceInterface;
+use App\Contracts\StateService\StateServiceInterface;
+use App\Services\BackendService\BackendServiceFactory;
+use App\Services\ClockService\ClockService;
+use App\Services\LockService\LockServiceFactory;
+use App\Services\LogService\LogServiceFactory;
+use App\Services\ProcessService\ProcessService;
+use App\Services\ServerControlService\ServerControlServiceFactory;
+use App\Services\ServerControlService\SettingsContainerFactory;
+use App\Services\StateService\StateServiceFactory;
 
 /**
  * The configuration provider for the App module
@@ -40,11 +56,19 @@ class ConfigProvider
     {
         return [
             'invokables' => [
-                Handler\PingHandler::class => Handler\PingHandler::class,
+                Handler\PingHandler::class     => Handler\PingHandler::class,
+                ProcessServiceInterface::class => ProcessService::class,
+                ClockServiceInterface::class   => ClockService::class,
             ],
             'factories'  => [
-                Handler\HomePageHandler::class => Handler\HomePageHandlerFactory::class,
-                RunCommand::class              => RunCommandFactory::class,
+                Handler\HomePageHandler::class       => Handler\HomePageHandlerFactory::class,
+                Settings::class                      => SettingsContainerFactory::class,
+                BackendServiceInterface::class       => BackendServiceFactory::class,
+                StateServiceInterface::class         => StateServiceFactory::class,
+                LockServiceInterface::class          => LockServiceFactory::class,
+                LogServiceInterface::class           => LogServiceFactory::class,
+                ServerControlServiceInterface::class => ServerControlServiceFactory::class,
+                RunCommand::class                    => RunCommandFactory::class,
             ],
         ];
     }
