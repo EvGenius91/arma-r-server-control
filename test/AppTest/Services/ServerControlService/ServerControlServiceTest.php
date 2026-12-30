@@ -6,9 +6,9 @@ namespace AppTest\Services\ServerControlService;
 
 use App\Contracts\BackendService\Dto\PendingCommand;
 use App\Contracts\ServerControlService\Dto\Settings;
-use App\Services\ProcessService\BatFile;
 use App\Contracts\StateService\Dto\PendingStart;
 use App\Contracts\StateService\Enums\Phase;
+use App\Services\ProcessService\BatFile;
 use App\Services\ServerControlService\ServerControlService;
 use AppTest\Services\ServerControlService\Double\ManualClock;
 use AppTest\Services\ServerControlService\Double\MemoryState;
@@ -116,7 +116,7 @@ final class ServerControlServiceTest extends TestCase
 
     public function testWriteBatFailureReportsStartFailed(): void
     {
-        $harness = $this->harness(pending: new PendingCommand('u1', 'Start'));
+        $harness                     = $this->harness(pending: new PendingCommand('u1', 'Start'));
         $harness['process']->writeOk = false;
 
         $harness['pass']->run();
@@ -267,7 +267,13 @@ final class ServerControlServiceTest extends TestCase
         $logger  = new SpyLogger();
         $clock   = new ManualClock();
         $pass    = new ServerControlService(
-            new Settings('http://127.0.0.1:8098', 'C:\Games\Server\Game.exe', ['-config "C:\Games\server.json"'], 'Game.exe', $timeout),
+            new Settings(
+                'http://127.0.0.1:8098',
+                'C:\Games\Server\Game.exe',
+                ['-config "C:\Games\server.json"'],
+                'Game.exe',
+                $timeout,
+            ),
             $backend,
             $process,
             $state,

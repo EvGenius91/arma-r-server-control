@@ -11,14 +11,14 @@ use function array_shift;
 
 final class SpyProcess implements ProcessServiceInterface
 {
-    public int $kills             = 0;
-    public int $starts            = 0;
-    public int $writes            = 0;
-    public bool $running          = false;
-    public bool $runningAfterKill = false;
-    public bool $startOk          = true;
-    public bool $writeOk          = true;
-    public bool $failQuery        = false;
+    public int $kills                = 0;
+    public int $starts               = 0;
+    public int $writes               = 0;
+    public bool $running             = false;
+    public bool $runningAfterKill    = false;
+    public bool $startOk             = true;
+    public bool $writeOk             = true;
+    public bool $failQuery           = false;
     public ?string $lastWriteContent = null;
 
     /** @var list<bool>|null */

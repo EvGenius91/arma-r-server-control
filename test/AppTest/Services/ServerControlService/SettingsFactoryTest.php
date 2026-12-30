@@ -6,6 +6,7 @@ namespace AppTest\Services\ServerControlService;
 
 use App\Contracts\ServerControlService\Dto\Settings;
 use App\Services\ServerControlService\SettingsFactory;
+use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 
 final class SettingsFactoryTest extends TestCase
@@ -46,7 +47,7 @@ final class SettingsFactoryTest extends TestCase
 
     public function testRejectsNonStringArg(): void
     {
-        $this->expectException(\InvalidArgumentException::class);
+        $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('game_args must be a list of strings');
 
         (new SettingsFactory())->__invoke([

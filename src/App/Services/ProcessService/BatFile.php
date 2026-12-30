@@ -11,7 +11,11 @@ use function implode;
  */
 final class BatFile
 {
-    /** Три строки: `@echo off`, каталог exe, запуск exe с аргументами как есть. */
+    /**
+     * Три строки: `@echo off`, каталог exe, запуск exe с аргументами как есть.
+     *
+     * @param list<string> $args
+     */
     public static function content(string $exePath, array $args): string
     {
         $lines = [

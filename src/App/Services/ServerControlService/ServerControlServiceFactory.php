@@ -38,6 +38,15 @@ final class ServerControlServiceFactory
         assert($logger instanceof LogServiceInterface);
         assert($clock instanceof ClockServiceInterface);
 
-        return new ServerControlService($settings, $backend, $process, $state, $lock, $logger, $clock, WorkingDirectory::path() . '/data/start.bat');
+        return new ServerControlService(
+            $settings,
+            $backend,
+            $process,
+            $state,
+            $lock,
+            $logger,
+            $clock,
+            WorkingDirectory::path() . '/data/start.bat',
+        );
     }
 }
