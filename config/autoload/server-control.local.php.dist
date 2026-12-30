@@ -11,7 +11,8 @@ declare(strict_types=1);
 return [
     'server-control' => [
         'backend_base_url'     => 'http://127.0.0.1:8098',
-        'bat_path'             => 'C:\\Games\\start.bat',
+        'game_exe_path'        => 'C:\\Games\\Arma Reforger Server\\ArmaReforgerServer.exe',
+        'game_args'            => ['-config "C:\\Games\\serverConfig.json"'],
         'exe_name'             => 'ArmaReforgerServer.exe',
         'wait_timeout_seconds' => 180,
     ],

@@ -1,13 +1,14 @@
 # server-control
 
-Программа на Windows запускает bat игрового сервера, когда `server-backend` отдаёт команду `Start`.
+Программа на Windows запускает игровой сервер, когда `server-backend` отдаёт команду `Start`. Перед запуском control сам формирует bat из конфига и пишет его в `data/start.bat`.
 
 ## Конфиг
 
 Скопировать `config/autoload/server-control.local.php.dist` в `config/autoload/server-control.local.php`. Этот файл читается при каждом запуске.
 
 - `backend_base_url` — схема, хост и порт бэкенда, без пути. Клиент сам добавляет `/api/v1/endpoint`.
-- `bat_path` — абсолютный путь к bat, которым игру запускают руками.
+- `game_exe_path` — полный путь к exe игры.
+- `game_args` — список аргументов запуска дословно, как в старом bat.
 - `exe_name` — имя образа процесса, как в диспетчере задач.
 - `wait_timeout_seconds` — сколько секунд ждать исчезновения exe перед `taskkill`. По умолчанию 180.
 

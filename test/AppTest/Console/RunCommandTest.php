@@ -24,13 +24,14 @@ final class RunCommandTest extends TestCase
     {
         $trace = new Trace();
         $pass  = new ServerControlService(
-            new Settings('http://127.0.0.1:8098', '/tmp/unused.bat', 'Game.exe', 180),
+            new Settings('http://127.0.0.1:8098', 'C:\Games\Server\Game.exe', ['-config "C:\Games\server.json"'], 'Game.exe', 180),
             new SpyBackend(),
             new SpyProcess($trace),
             new MemoryState($trace),
             new SpyLock(),
             new SpyLogger(),
             new ManualClock(),
+            '/tmp/unused-start.bat',
         );
 
         $command = new RunCommand($pass);

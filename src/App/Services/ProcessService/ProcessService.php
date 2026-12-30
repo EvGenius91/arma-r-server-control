@@ -8,6 +8,7 @@ use App\Contracts\ProcessService\Exceptions\ProcessQueryException;
 use App\Contracts\ProcessService\ProcessServiceInterface;
 
 use function exec;
+use function file_put_contents;
 use function implode;
 use function str_replace;
 
@@ -49,6 +50,14 @@ final readonly class ProcessService implements ProcessServiceInterface
         exec(BatStartLine::command($batPath), $output, $exitCode);
 
         return $exitCode === 0;
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function writeBat(string $path, string $content): bool
+    {
+        return @file_put_contents($path, $content) !== false;
     }
 
     /** Убирает кавычки из имени образа перед подстановкой в команду. */

@@ -13,10 +13,13 @@ final class SpyProcess implements ProcessServiceInterface
 {
     public int $kills             = 0;
     public int $starts            = 0;
+    public int $writes            = 0;
     public bool $running          = false;
     public bool $runningAfterKill = false;
     public bool $startOk          = true;
+    public bool $writeOk          = true;
     public bool $failQuery        = false;
+    public ?string $lastWriteContent = null;
 
     /** @var list<bool>|null */
     public ?array $script = null;
@@ -51,5 +54,13 @@ final class SpyProcess implements ProcessServiceInterface
         $this->starts++;
 
         return $this->startOk;
+    }
+
+    public function writeBat(string $path, string $content): bool
+    {
+        $this->writes++;
+        $this->lastWriteContent = $content;
+
+        return $this->writeOk;
     }
 }

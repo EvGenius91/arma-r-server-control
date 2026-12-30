@@ -19,19 +19,24 @@ final class BatStartLine
      */
     public static function command(string $batPath): string
     {
-        $backslash = strrpos($batPath, '\\');
-        $slash     = strrpos($batPath, '/');
+        return 'cmd.exe /c start "" /D "'
+            . self::escape(self::directory($batPath))
+            . '" "'
+            . self::escape($batPath)
+            . '"';
+    }
+
+    /** Каталог пути по последнему `\` или `/`. Нет ни одного — `.`. */
+    public static function directory(string $path): string
+    {
+        $backslash = strrpos($path, '\\');
+        $slash     = strrpos($path, '/');
         $cut       = max(
             $backslash === false ? -1 : $backslash,
             $slash === false ? -1 : $slash,
         );
-        $directory = $cut < 0 ? '.' : substr($batPath, 0, $cut);
 
-        return 'cmd.exe /c start "" /D "'
-            . self::escape($directory)
-            . '" "'
-            . self::escape($batPath)
-            . '"';
+        return $cut < 0 ? '.' : substr($path, 0, $cut);
     }
 
     /** Готовит один аргумент в двойных кавычках. */

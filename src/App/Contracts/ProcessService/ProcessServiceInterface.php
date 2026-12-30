@@ -27,4 +27,7 @@ interface ProcessServiceInterface
      * @return bool true, если `cmd` завершился с кодом 0.
      */
     public function startBat(string $batPath): bool;
+
+    /** Пишет bat на диск. true, если файл записан. */
+    public function writeBat(string $path, string $content): bool;
 }

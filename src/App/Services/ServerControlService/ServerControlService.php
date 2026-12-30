@@ -17,8 +17,7 @@ use App\Contracts\ServerControlService\ServerControlServiceInterface;
 use App\Contracts\StateService\Dto\PendingStart;
 use App\Contracts\StateService\Enums\Phase;
 use App\Contracts\StateService\StateServiceInterface;
-
-use function is_file;
+use App\Services\ProcessService\BatFile;
 
 /**
  * Один проход планировщика: опрос, ожидание exe, запуск bat и отчёт.
@@ -33,6 +32,7 @@ final readonly class ServerControlService implements ServerControlServiceInterfa
      * @param LockServiceInterface $lock Не даёт двум проходам идти вместе.
      * @param LogServiceInterface $logger Строки `data/server-control.log`.
      * @param ClockServiceInterface $clock Время ожидания exe и пауза между проверками.
+     * @param string $batPath Путь сформированного bat, обычно `data/start.bat`.
      */
     public function __construct(
         private Settings $settings,
@@ -42,6 +42,7 @@ final readonly class ServerControlService implements ServerControlServiceInterfa
         private LockServiceInterface $lock,
         private LogServiceInterface $logger,
         private ClockServiceInterface $clock,
+        private string $batPath,
     ) {
     }
 
@@ -153,9 +154,11 @@ final readonly class ServerControlService implements ServerControlServiceInterfa
             return $this->saveReport($state->uid, 'failed', 'exe_still_running');
         }
 
-        if (! is_file($this->settings->batPath)) {
-            return $this->saveReport($state->uid, 'failed', 'bat_not_found');
+        $content = BatFile::content($this->settings->gameExePath, $this->settings->gameArgs);
+        if (! $this->processes->writeBat($this->batPath, $content)) {
+            return $this->saveReport($state->uid, 'failed', 'start_failed');
         }
+        $this->logger->log($state->uid, 'write-bat');
 
         $next = new PendingStart($state->uid, Phase::Launching, null, null);
         $this->state->save($next);
@@ -175,7 +178,7 @@ final readonly class ServerControlService implements ServerControlServiceInterfa
         }
 
         $this->logger->log($state->uid, 'start');
-        if (! $this->processes->startBat($this->settings->batPath)) {
+        if (! $this->processes->startBat($this->batPath)) {
             return $this->saveReport($state->uid, 'failed', 'start_failed');
         }
 

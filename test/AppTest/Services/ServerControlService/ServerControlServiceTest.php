@@ -6,6 +6,7 @@ namespace AppTest\Services\ServerControlService;
 
 use App\Contracts\BackendService\Dto\PendingCommand;
 use App\Contracts\ServerControlService\Dto\Settings;
+use App\Services\ProcessService\BatFile;
 use App\Contracts\StateService\Dto\PendingStart;
 use App\Contracts\StateService\Enums\Phase;
 use App\Services\ServerControlService\ServerControlService;
@@ -56,6 +57,11 @@ final class ServerControlServiceTest extends TestCase
         self::assertSame('started', $harness['backend']->reports[0]->status);
         self::assertNull($harness['backend']->reports[0]->failReason);
         self::assertNull($harness['state']->state);
+        self::assertSame(1, $harness['process']->writes);
+        self::assertSame(
+            BatFile::content('C:\Games\Server\Game.exe', ['-config "C:\Games\server.json"']),
+            $harness['process']->lastWriteContent,
+        );
         self::assertSame('save:waiting', $harness['trace']->events[0]);
         $runningAt = array_search('running', $harness['trace']->events, true);
         self::assertIsInt($runningAt);
@@ -108,17 +114,16 @@ final class ServerControlServiceTest extends TestCase
         self::assertNull($harness['state']->state);
     }
 
-    public function testMissingBat(): void
+    public function testWriteBatFailureReportsStartFailed(): void
     {
-        $harness = $this->harness(
-            pending: new PendingCommand('u1', 'Start'),
-            batPath: sys_get_temp_dir() . '/missing-' . uniqid('', true) . '.bat',
-        );
+        $harness = $this->harness(pending: new PendingCommand('u1', 'Start'));
+        $harness['process']->writeOk = false;
 
         $harness['pass']->run();
 
         self::assertSame(0, $harness['process']->starts);
-        self::assertSame('bat_not_found', $harness['backend']->reports[0]->failReason);
+        self::assertSame(1, $harness['process']->writes);
+        self::assertSame('start_failed', $harness['backend']->reports[0]->failReason);
     }
 
     public function testStartRejected(): void
@@ -175,6 +180,7 @@ final class ServerControlServiceTest extends TestCase
         self::assertSame(0, $harness['pass']->run());
         self::assertSame(0, $harness['process']->kills);
         self::assertSame(0, $harness['process']->starts);
+        self::assertSame(0, $harness['process']->writes);
         self::assertSame('started', $harness['backend']->reports[0]->status);
     }
 
@@ -186,6 +192,7 @@ final class ServerControlServiceTest extends TestCase
         $harness['pass']->run();
 
         self::assertSame(1, $harness['process']->starts);
+        self::assertSame(0, $harness['process']->writes);
     }
 
     public function testReportingOnlySendsReport(): void
@@ -260,13 +267,14 @@ final class ServerControlServiceTest extends TestCase
         $logger  = new SpyLogger();
         $clock   = new ManualClock();
         $pass    = new ServerControlService(
-            new Settings('http://127.0.0.1:8098', $batPath ?? $this->batFile(), 'Game.exe', $timeout),
+            new Settings('http://127.0.0.1:8098', 'C:\Games\Server\Game.exe', ['-config "C:\Games\server.json"'], 'Game.exe', $timeout),
             $backend,
             $process,
             $state,
             new SpyLock($lockBusy),
             $logger,
             $clock,
+            $batPath ?? $this->batFile(),
         );
 
         return [
