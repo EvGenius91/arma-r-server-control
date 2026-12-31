@@ -10,20 +10,21 @@ use function strrpos;
 use function substr;
 
 /**
- * Строка `cmd.exe /c start` для bat. Каталог берётся по последнему `\` или `/`.
+ * Строка запуска bat через PowerShell `Start-Process`: не ждёт завершения игры,
+ * в отличие от `cmd /c start`, чьи пайпы наследует вся цепочка окон.
  */
 final class BatStartLine
 {
     /**
-     * Каталог и полный путь bat в двойных кавычках. Внутренняя кавычка экранируется как `\"`.
+     * Путь bat и его каталог в одинарных кавычках PowerShell.
      */
     public static function command(string $batPath): string
     {
-        return 'cmd.exe /c start "" /D "'
-            . self::escape(self::directory($batPath))
-            . '" "'
+        return 'powershell -NoProfile -Command "Start-Process -FilePath \''
             . self::escape($batPath)
-            . '"';
+            . '\' -WorkingDirectory \''
+            . self::escape(self::directory($batPath))
+            . '\'"';
     }
 
     /** Каталог пути по последнему `\` или `/`. Нет ни одного — `.`. */
@@ -39,9 +40,9 @@ final class BatStartLine
         return $cut < 0 ? '.' : substr($path, 0, $cut);
     }
 
-    /** Готовит один аргумент в двойных кавычках. */
+    /** Готовит один аргумент в одинарных кавычках PowerShell. */
     private static function escape(string $value): string
     {
-        return str_replace('"', '\"', $value);
+        return str_replace('\'', '\'\'', $value);
     }
 }

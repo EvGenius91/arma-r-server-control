@@ -4,16 +4,34 @@
  * Локальный конфиг машины с игрой.
  *
  * Скопировать в `server-control.local.php`. Этот файл в git не входит.
+ * Значения перенесены из конвейера запуска: .env + start_server.php
+ * (Workspace/tmp/Server), генерировавший start_server.bat.
  */
 
 declare(strict_types=1);
 
 return [
     'server-control' => [
-        'backend_base_url'     => 'http://127.0.0.1:8098',
-        'game_exe_path'        => 'C:\\Games\\Arma Reforger Server\\ArmaReforgerServer.exe',
-        'game_args'            => ['-config "C:\\Games\\serverConfig.json"'],
+        // Адрес бэкенда, как его видит машина с игрой (порт из NGINX_PORT бэкенда).
+        'backend_base_url'     => 'http://arma-r.local:8098',
+
+        // REFORGER_SERVER_DIR + ArmaReforgerServer.exe из прежнего конвейера.
+        'game_exe_path'        => 'C:\Program Files (x86)\Steam\steamapps\common\Arma Reforger Server\ArmaReforgerServer.exe',
+
+        // Аргументы из генерированного start_server.bat, по одному на элемент.
+        // SERVER_CONFIG, SERVER_PROFILE, MAX_FPS, LOG_LEVEL из .env.
+        // Если сервер ходит на другой вариант конфига (config_public.json) — поменять имя файла.
+        'game_args'            => [
+            '-config "C:\Workspace\Server\config_chernarus.json"',
+            '-profile "C:\Workspace\Server\profile"',
+            '-maxFPS 60',
+            '-logLevel normal',
+        ],
+
+        // Имя образа в диспетчере задач.
         'exe_name'             => 'ArmaReforgerServer.exe',
+
+        // Сколько секунд ждать самостоятельного выхода игры до taskkill.
         'wait_timeout_seconds' => 180,
     ],
 ];

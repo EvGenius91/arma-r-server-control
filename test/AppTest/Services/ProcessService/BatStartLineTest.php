@@ -11,9 +11,9 @@ final class BatStartLineTest extends TestCase
 {
     public function testQuotesWindowsPathWithSpaces(): void
     {
-        self::assertSame(
-            'cmd.exe /c start "" /D "C:\Games\My Server" "C:\Games\My Server\start.bat"',
-            BatStartLine::command('C:\Games\My Server\start.bat'),
-        );
+        $expected = 'powershell -NoProfile -Command "Start-Process -FilePath \'C:\Games\My Server\start.bat\''
+            . ' -WorkingDirectory \'C:\Games\My Server\'"';
+
+        self::assertSame($expected, BatStartLine::command('C:\Games\My Server\start.bat'));
     }
 }
